@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onboarding dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #100d16;
+      --surface: #1b1524;
+      --surface-raised: #241a30;
+      --surface-hover: #322240;
+      --field: #150f1d;
+      --field-line: #665372;
+      --track: #372a45;
+      --ink: #f4edf9;
+      --muted: #c4b3d0;
+      --line: #392b45;
+      --brand: #d6a3ff;
+      --brand-fill: #660099;
+      --brand-strong: #f0d8ff;
+      --brand-foreground: #240036;
+      --tint: #372049;
+      --radius: 20px;
+      --shadow: 0 5px 16px #08050c50;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    select {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 3px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    main,
+    .header-inner {
+      width: min(100% - clamp(32px, 7vw, 96px), 1320px);
+      margin-inline: auto;
+    }
+
+    .header-inner {
+      min-height: 66px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--brand-strong);
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--brand-fill);
+      color: #fff;
+    }
+
+    .mark::before {
+      content: "";
+      width: 18px;
+      height: 14px;
+      background: linear-gradient(to top, #fff 67%, transparent 67%) left bottom / 4px 100% no-repeat,
+        linear-gradient(to top, #fff 84%, transparent 84%) center bottom / 4px 100% no-repeat,
+        linear-gradient(#fff, #fff) right bottom / 4px 100% no-repeat;
+    }
+
+    .header-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .header-links a {
+      color: var(--muted);
+      font-size: .84rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .header-links a:hover {
+      color: var(--brand);
+      text-decoration: underline;
+    }
+
+    main {
+      padding-block: 24px 30px;
+    }
+
+    .hero {
+      position: relative;
+      display: flex;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 178px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      margin-bottom: 20px;
+      padding: clamp(24px, 4vw, 48px);
+      border-radius: 24px;
+      background: linear-gradient(109deg, #28003e 5%, var(--brand-fill) 62%, #7914a6);
+      color: #fff;
+    }
+
+    .hero::before,
+    .hero::after {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      right: 5%;
+      top: -185px;
+      width: 420px;
+      height: 420px;
+      border: 1px solid #fbe8ff48;
+      box-shadow: 0 0 0 26px #ffffff10, 0 0 0 54px #ffffff0b, 0 0 0 83px #ffffff08;
+    }
+
+    .hero::after {
+      right: -78px;
+      bottom: -235px;
+      width: 455px;
+      height: 455px;
+      border: 1px solid #fbe8ff58;
+    }
+
+    .hero-copy {
+      min-width: 0;
+    }
+
+    .hero h1 {
+      margin-bottom: 8px;
+      font-size: clamp(2rem, 4.4vw, 3.35rem);
+      line-height: 1.05;
+      letter-spacing: -.065em;
+    }
+
+    .hero p {
+      color: #f2dafa;
+      overflow-wrap: anywhere;
+    }
+
+    .hero .source {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      max-width: 100%;
+      margin-top: 16px;
+      padding: 6px 10px;
+      border: 1px solid #ffffff51;
+      border-radius: 8px;
+      background: #28003640;
+      color: #fff;
+      font-size: .78rem;
+    }
+
+    .source::before {
+      content: "";
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e7a7ff;
+    }
+
+    .primary,
+    .secondary {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .primary {
+      flex: none;
+      gap: 9px;
+      background: var(--brand);
+      color: var(--brand-foreground);
+      white-space: nowrap;
+    }
+
+    .primary:hover {
+      background: var(--brand-strong);
+    }
+
+    .upload-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .secondary {
+      background: var(--surface);
+      color: var(--brand);
+      border-color: var(--line);
+    }
+
+    .secondary:hover:not(:disabled) {
+      background: var(--tint);
+    }
+
+    .secondary:disabled,
+    .primary:disabled {
+      cursor: default;
+      opacity: .52;
+    }
+
+    .panel,
+    .card,
+    .filters {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, .65fr) repeat(2, minmax(0, 1fr)) auto;
+      align-items: end;
+      gap: 14px;
+      margin-bottom: 17px;
+      padding: 14px 17px 16px;
+    }
+
+    label {
+      display: grid;
+      min-width: 0;
+      gap: 5px;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    select,
+    input[type=date],
+    input[type=search] {
+      width: 100%;
+      min-width: 0;
+      height: 41px;
+      padding: 7px 10px;
+      border: 1px solid var(--field-line);
+      border-radius: 10px;
+      background: var(--field);
+      color: var(--ink);
+      font-size: .85rem;
+    }
+
+    .filters button {
+      min-height: 41px;
+      font-size: .82rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+      margin-bottom: 17px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 16px 18px 18px;
+    }
+
+    .card:first-child {
+      background: linear-gradient(145deg, #30203d, var(--surface) 85%);
+      border-color: #543569;
+    }
+
+    .card-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      margin-bottom: 12px;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--tint);
+      color: var(--brand);
+      font-size: 1.15rem;
+      font-weight: 750;
+      line-height: 1;
+    }
+
+    .card h2 {
+      color: var(--muted);
+      font-size: .87rem;
+      font-weight: 700;
+    }
+
+    .card strong {
+      margin-block: 3px;
+      color: var(--brand-strong);
+      font-size: clamp(2rem, 4vw, 2.65rem);
+      line-height: 1.08;
+      letter-spacing: -.055em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card small {
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 17px;
+    }
+
+    .panel {
+      padding: 19px 21px;
+    }
+
+    .panel h2 {
+      margin-bottom: 4px;
+      font-size: 1.18rem;
+      letter-spacing: -.025em;
+    }
+
+    .panel p {
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .region-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .region-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 5px;
+      font-size: .78rem;
+      font-weight: 680;
+    }
+
+    .region-line span:last-child {
+      color: var(--brand-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track {
+      display: flex;
+      height: 9px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--track);
+    }
+
+    .track span {
+      height: 100%;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 14px;
+      margin-top: 14px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--dot);
+      vertical-align: 1px;
+    }
+
+    .ticket-chart {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(12px, 2vw, 25px);
+      margin-top: 23px;
+    }
+
+    .ring {
+      display: grid;
+      width: clamp(104px, 12vw, 154px);
+      aspect-ratio: 1;
+      place-items: center;
+      border-radius: 50%;
+    }
+
+    .ring-center {
+      display: grid;
+      width: 78%;
+      aspect-ratio: 1;
+      place-content: center;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: .75rem;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .ring-center strong {
+      color: var(--brand-strong);
+      font-size: 2rem;
+      letter-spacing: -.055em;
+    }
+
+    .ticket-legend {
+      display: grid;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .ticket-legend div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-block: 8px;
+    }
+
+    .ticket-legend div+div {
+      border-top: 1px solid var(--line);
+    }
+
+    .ticket-legend b {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .term-panel {
+      margin-bottom: 17px;
+    }
+
+    .term-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .term-item {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-raised);
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .term-item strong {
+      color: var(--brand-strong);
+      font-size: 1.45rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 13px;
+      margin: 13px 0 15px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 11px;
+      background: var(--surface-raised);
+    }
+
+    .tabs button {
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .84rem;
+      font-weight: 650;
+    }
+
+    .tabs button[aria-pressed=true] {
+      background: var(--surface-hover);
+      color: var(--brand);
+      box-shadow: 0 1px 4px #08050c50;
+    }
+
+    .table-filters {
+      display: flex;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-raised);
+      color: var(--brand-strong);
+      white-space: nowrap;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+    }
+
+    td {
+      border-top: 1px solid var(--line);
+    }
+
+    td:first-child {
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #21182b;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid currentColor;
+      border-radius: 99px;
+      color: var(--badge);
+      font-size: .73rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pager {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: .81rem;
+    }
+
+    .pager button {
+      min-width: 35px;
+      padding: 4px 8px;
+    }
+
+    .pager span {
+      margin-right: auto;
+    }
+
+    details {
+      margin-top: 16px;
+      padding: 12px 15px;
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    summary {
+      width: fit-content;
+      color: var(--brand);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .error {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border: 1px solid #93455c;
+      border-radius: 10px;
+      background: #351a29;
+      color: #ffc1cf;
+    }
+
+    .empty {
+      padding: clamp(24px, 5vw, 48px);
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .filters button {
+        justify-self: start;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .charts {
+        grid-template-columns: 1fr;
+      }
+
+      .table-controls {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .table-filters>* {
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 510px) {
+      .header-links {
+        display: none;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .card {
+        padding-inline: 12px;
+      }
+
+      .panel {
+        padding-inline: 13px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="header-inner">
+      <a class="wordmark" href="#inicio"><span class="mark" aria-hidden="true"></span>Operação de onboarding</a>
+      <nav class="header-links" id="nav" aria-label="Navegação do painel" hidden>
+        <a href="#visao-geral">Visão geral</a>
+        <a href="#status-termo">Termos</a>
+        <a href="#detalhamento">Detalhamento</a>
+      </nav>
+    </div>
+  </header>
+  <main id="inicio">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Painel de onboarding</h1>
+        <p>Entregas de notebooks, chamados e termos</p>
+        <p class="source" id="source" aria-live="polite" hidden></p>
+      </div>
+      <button class="primary" id="import"><span class="upload-icon" aria-hidden="true">↑</span><span
+          id="import-label">Importar Excel</span></button>
+      <input type="file" id="file" accept=".xlsx" hidden>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <section class="panel empty" id="empty">
+      <h2>Importe a planilha de onboarding</h2>
+      <p>Selecione um arquivo .xlsx para consultar os indicadores das abas operacionais.</p>
+    </section>
+    <div id="dashboard" hidden>
+      <section class="filters" id="visao-geral" aria-label="Filtros gerais">
+        <label>Aba operacional<select id="region"></select></label>
+        <label>UF<select id="uf"></select></label>
+        <label>De<input type="date" id="start"></label>
+        <label>Até<input type="date" id="end"></label>
+        <button class="secondary" id="clear">Limpar filtros</button>
+      </section>
+      <p class="error" id="date-error" role="alert" hidden>A data inicial precisa ser anterior ou igual à data final.
+      </p>
+      <div class="cards" id="cards" aria-live="polite"></div>
+      <div class="charts">
+        <section class="panel">
+          <h2>Entregas por Regional</h2>
+          <p>Entregues, em trânsito e na localidade</p>
+          <div class="region-list" id="regions"></div>
+          <div class="legend" id="delivery-legend"></div>
+        </section>
+        <section class="panel">
+          <h2>Solicitações de máquina por status</h2>
+          <div class="ticket-chart">
+            <div class="ring" id="ring" aria-hidden="true">
+              <div class="ring-center"><strong id="ring-count"></strong>solicitações</div>
+            </div>
+            <div class="ticket-legend" id="ticket-legend"></div>
+          </div>
+        </section>
+      </div>
+      <section class="panel term-panel" id="status-termo">
+        <h2>Status dos termos</h2>
+        <p>Termos dos registros de onboarding no recorte selecionado</p>
+        <div id="term-summary" class="term-summary" aria-live="polite"></div>
+      </section>
+      <section class="panel" id="detalhamento">
+        <h2>Detalhamento</h2>
+        <div class="table-controls">
+          <div class="tabs" aria-label="Tipo de registro">
+            <button id="equipment-tab" aria-pressed="true">Equipamentos</button>
+            <button id="logistics-tab" aria-pressed="false">Chamados de processo logístico</button>
+            <button id="machine-tab" aria-pressed="false">Chamados onboarding</button>
+            <button id="terms-tab" aria-pressed="false">Termos</button>
+          </div>
+          <div class="table-filters">
+            <label id="status-filter">Status<select id="status"></select></label>
+            <label>Pesquisar<input id="search" type="search" placeholder="Serial, modelo ou chamado"></label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table aria-label="Registros do recorte">
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager"><span id="page-info" aria-live="polite"></span><button id="prev" class="secondary"
+            aria-label="Página anterior">←</button><button id="next" class="secondary"
+            aria-label="Próxima página">→</button></div>
+      </section>
+      <details>
+        <summary>Como os indicadores são calculados</summary>
+        <ul>
+          <li>O detalhamento de equipamentos exibe notebooks entregues, em trânsito ou na localidade.</li>
+          <li>Chamados logísticos vêm da coluna de movimentação. Quando a linha não tem um ID ali, o painel consulta
+            a coluna CHAMADO PROCESSO LOGÍSTICO.</li>
+          <li>Solicitações de máquina vêm de CHAMADOS e usam STATUS CHAMADO. IDs repetidos contam uma vez por
+            categoria. O status de uma linha com vários IDs fica sem atribuição até haver um registro inequívoco.</li>
+          <li>Os termos são agrupados pelo campo STATUS TERMO. Admissões postergadas, exclusões, duplicidades,
+            cancelamentos e registros somente de configuração ficam fora da contagem de termos.</li>
+          <li>Os filtros de aba, UF e período afetam o painel inteiro. Status e pesquisa afetam a tabela.</li>
+        </ul>
+      </details>
+    </div>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const fmt = new Intl.NumberFormat("pt-BR");
+    const deliveryColors = { "Entregue": "#d19aff", "Em trânsito": "#82d8f2", "Na localidade": "#f49cd8" };
+    const ticketColors = { "Aberto": "#ffc275", "Fechado": "#d19aff", "Status não informado": "#b4a6c9", "Outro status": "#82d8f2", "Status divergente": "#f49cd8" };
+    const termColors = { "Assinado": "#d19aff", "Pendente": "#ffc275", "Validar serial": "#82d8f2", "Status não informado": "#b4a6c9", "Outro status": "#f49cd8" };
+    const pageSize = 12;
+    let data, activeView = "equipment", page = 0;
+    let visible = { equipment: [], logistics: [], machine: [], terms: [] };
+
+    function element(tag, text, cssClass) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (cssClass) node.className = cssClass;
+      return node;
+    }
+
+    function options(select, choices, all) {
+      select.replaceChildren(new Option(all, ""), ...choices.map(choice => new Option(choice, choice)));
+    }
+
+    function count(rows, status) {
+      return rows.filter(row => row.status === status).length;
+    }
+
+    function collectTickets(rows, field) {
+      const byId = new Map();
+      for (const row of rows) {
+        for (const id of row[field]) {
+          if (!byId.has(id)) byId.set(id, { id, links: 0, sources: new Set() });
+          const ticket = byId.get(id);
+          ticket.links++;
+          if (field === "logisticsTickets") ticket.sources.add(row.logisticsSource);
+        }
+      }
+      return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
+    }
+
+    function card(title, value, caption, symbol) {
+      const node = element("section", undefined, "card");
+      const icon = element("span", symbol, "card-icon");
+      icon.setAttribute("aria-hidden", "true");
+      node.append(icon, element("h2", title), element("strong", fmt.format(value)), element("small", caption));
+      return node;
+    }
+
+    function legendItem(label, color) {
+      const item = element("span");
+      const dot = element("i", undefined, "dot");
+      dot.style.setProperty("--dot", color);
+      item.append(dot, document.createTextNode(label));
+      return item;
+    }
+
+    function render() {
+      const from = $("start").value, to = $("end").value;
+      const invalid = Boolean(from && to && from > to);
+      $("date-error").hidden = !invalid;
+      const rows = data.equipment.filter(row => !invalid
+        && (!$("region").value || row.tab === $("region").value)
+        && (!$("uf").value || row.uf === $("uf").value)
+        && (!from || row.date >= from)
+        && (!to || (row.date && row.date <= to)));
+      const equipment = rows.filter(row => Object.hasOwn(deliveryColors, row.status));
+      const logistics = collectTickets(rows, "logisticsTickets");
+      const machine = collectTickets(rows, "machineTickets").map(ticket => ({ ...ticket, ...data.machineTickets[ticket.id] }));
+      const terms = rows.filter(row => row.status !== "Fora do fluxo");
+      visible = { equipment, logistics, machine, terms };
+
+      const delivered = count(equipment, "Entregue");
+      const transit = count(equipment, "Em trânsito");
+      const local = count(equipment, "Na localidade");
+      $("cards").replaceChildren(
+        card("Entregues", delivered, "Notebooks entregues ao colaborador", "✓"),
+        card("Em processo logístico", transit + local, fmt.format(transit) + " em trânsito · " + fmt.format(local) + " na localidade", "⇢"),
+        card("Chamados de processo logístico", logistics.length, "Chamados únicos", "▤"),
+        card("Chamados onboarding", machine.length, fmt.format(count(machine, "Aberto")) + " abertas · " + fmt.format(count(machine, "Fechado")) + " fechadas", "▤")
+      );
+
+      $("term-summary").replaceChildren(...Object.entries(termColors).map(([status, color]) => {
+        const item = element("div", undefined, "term-item");
+        const total = terms.filter(row => row.termStatus === status).length;
+        item.append(legendItem(status, color), element("strong", fmt.format(total)));
+        return item;
+      }));
+
+      const deliveryLegend = Object.keys(deliveryColors);
+      const selectedTabs = $("region").value ? [$("region").value] : data.tabs;
+      const groups = selectedTabs.map(tab => ({ tab, group: equipment.filter(row => row.tab === tab) }));
+      const scale = Math.max(1, ...groups.map(({ group }) => group.length));
+      $("regions").replaceChildren(...groups.map(({ tab, group }) => {
+        const box = element("div");
+        const line = element("div", undefined, "region-line");
+        line.append(element("span", tab), element("span", fmt.format(group.length)));
+        const track = element("div", undefined, "track");
+        for (const status of deliveryLegend) {
+          const amount = count(group, status);
+          const segment = element("span");
+          segment.style.width = (amount / scale * 100) + "%";
+          segment.style.background = deliveryColors[status];
+          segment.title = status + ": " + amount;
+          track.append(segment);
+        }
+        track.setAttribute("role", "img");
+        track.setAttribute("aria-label", deliveryLegend.map(status => status + ": " + count(group, status)).join(", "));
+        box.append(line, track);
+        return box;
+      }));
+      $("delivery-legend").replaceChildren(...deliveryLegend.map(status => legendItem(status, deliveryColors[status])));
+
+      let offset = 0;
+      const segments = [];
+      $("ticket-legend").replaceChildren();
+      for (const [status, color] of Object.entries(ticketColors)) {
+        const amount = count(machine, status);
+        if (!amount && ["Outro status", "Status divergente"].includes(status)) continue;
+        const row = element("div");
+        row.append(legendItem(status, color), element("b", fmt.format(amount)));
+        $("ticket-legend").append(row);
+        if (!amount) continue;
+        const next = offset + amount / machine.length * 100;
+        segments.push(color + " " + offset + "% " + next + "%");
+        offset = next;
+      }
+      $("ring").style.background = segments.length ? "conic-gradient(" + segments.join(", ") + ")" : "var(--track)";
+      $("ring-count").textContent = fmt.format(machine.length);
+      renderTable();
+    }
+
+    function dateLabel(value) {
+      return value ? value.split("-").reverse().join("/") : "—";
+    }
+
+    function badge(status, palette) {
+      const node = element("span", status, "badge");
+      node.style.setProperty("--badge", palette[status]);
+      return node;
+    }
+
+    function searchable(value) {
+      return value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+    }
+
+    function assetCells(item) {
+      return [dateLabel(item.date), item.tab + " · " + item.row, item.uf, item.model, item.serial];
+    }
+
+    const assetTitles = ["Admissão", "Aba · linha", "UF", "Modelo", "Serial"];
+    const views = {
+      equipment: {
+        titles: [...assetTitles, "Entrega", "Status original"],
+        statuses: Object.keys(deliveryColors),
+        status: item => item.status,
+        search: "Serial ou modelo",
+        cells: item => [...assetCells(item), badge(item.status, deliveryColors), item.detail],
+      },
+      logistics: {
+        titles: ["Chamado", "Coluna de origem", "Registros vinculados"],
+        statuses: [],
+        status: () => "",
+        search: "Número ou origem do chamado",
+        cells: item => [item.id, [...item.sources].join(" · "), fmt.format(item.links)],
+      },
+      machine: {
+        titles: ["Chamado", "Status", "Status informado na planilha", "Registros vinculados"],
+        statuses: Object.keys(ticketColors),
+        status: item => item.status,
+        search: "Número ou status do chamado",
+        cells: item => [item.id, badge(item.status, ticketColors), item.detail, fmt.format(item.links)],
+      },
+      terms: {
+        titles: [...assetTitles, "Status do termo", "Status informado na planilha"],
+        statuses: Object.keys(termColors),
+        status: item => item.termStatus,
+        search: "Serial, modelo ou status do termo",
+        cells: item => [...assetCells(item), badge(item.termStatus, termColors), item.termDetail],
+      },
+    };
+
+    function renderTable() {
+      const view = views[activeView];
+      const selectedStatus = $("status").value;
+      const term = searchable($("search").value.trim());
+      const filtered = visible[activeView]
+        .filter(item => !selectedStatus || view.status(item) === selectedStatus)
+        .map(view.cells)
+        .filter(cells => !term || searchable(cells.map(cell => cell instanceof Node ? cell.textContent : cell).join(" ")).includes(term));
+      const titles = view.titles;
+      const line = element("tr");
+      line.append(...titles.map(title => element("th", title)));
+      $("thead").replaceChildren(line);
+      page = Math.min(page, Math.max(0, Math.ceil(filtered.length / pageSize) - 1));
+      const start = page * pageSize;
+      const rows = filtered.slice(start, start + pageSize).map(cells => {
+        const row = element("tr");
+        for (const value of cells) {
+          const td = element("td");
+          td.append(value instanceof Node ? value : value || "—");
+          row.append(td);
+        }
+        return row;
+      });
+      if (!rows.length) {
+        const row = element("tr"), cell = element("td", "Nenhum registro para os filtros selecionados.");
+        cell.colSpan = titles.length;
+        row.append(cell);
+        rows.push(row);
+      }
+      $("tbody").replaceChildren(...rows);
+      $("page-info").textContent = filtered.length ? (start + 1) + "–" + Math.min(start + pageSize, filtered.length) + " de " + fmt.format(filtered.length) : "0 registros";
+      $("prev").disabled = !page;
+      $("next").disabled = start + pageSize >= filtered.length;
+    }
+
+    function changeView(view) {
+      activeView = view;
+      page = 0;
+      for (const key of Object.keys(views)) $(key + "-tab").setAttribute("aria-pressed", key === view);
+      options($("status"), views[view].statuses, "Todos");
+      $("status").value = "";
+      $("status-filter").hidden = !views[view].statuses.length;
+      $("search").value = "";
+      $("search").placeholder = views[view].search;
+      renderTable();
+    }
+
+    function resetFilters() {
+      for (const id of ["start", "end", "region", "uf", "status", "search"]) $(id).value = "";
+      page = 0;
+    }
+
+    function load(payload) {
+      data = payload;
+      $("source").textContent = data.filename + " · " + data.tabs.length + (data.tabs.length === 1 ? " aba operacional" : " abas regionais");
+      $("source").hidden = false;
+      $("nav").hidden = false;
+      options($("region"), data.tabs, "Todas as abas");
+      options($("uf"), [...new Set(data.equipment.map(row => row.uf).filter(Boolean))].sort(), "Todas");
+      resetFilters();
+      $("empty").hidden = true;
+      $("dashboard").hidden = false;
+      render();
+      changeView("equipment");
+    }
+
+    $("import").onclick = () => $("file").click();
+    $("file").onchange = async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      $("import").disabled = true;
+      $("import-label").textContent = "Lendo Excel…";
+      $("error").hidden = true;
+      try {
+        const response = await fetch("/api/importar", { method: "POST", headers: { "X-Workbook-Name": encodeURIComponent(file.name) }, body: file });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error);
+        load(payload);
+      } catch (error) {
+        $("error").textContent = error.message || "Falha ao importar o Excel.";
+        $("error").hidden = false;
+      } finally {
+        $("import-label").textContent = "Importar Excel";
+        $("import").disabled = false;
+        event.target.value = "";
+      }
+    };
+    for (const id of ["region", "uf", "start", "end"]) $(id).onchange = () => { page = 0; render(); };
+    $("clear").onclick = () => { resetFilters(); render(); };
+    $("status").onchange = $("search").oninput = () => { page = 0; renderTable(); };
+    $("prev").onclick = () => { page--; renderTable(); };
+    $("next").onclick = () => { page++; renderTable(); };
+    for (const key of Object.keys(views)) $(key + "-tab").onclick = () => changeView(key);
+    fetch("/api/inicial").then(response => response.json()).then(payload => {
+      if (payload && !data) load(payload);
+    }).catch(() => { });
+  </script>
+</body>
+
+</html>
